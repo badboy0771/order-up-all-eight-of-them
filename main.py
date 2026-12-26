@@ -50,12 +50,19 @@ def jpeg_dimensions(data):
 
 
 def load_picture():
-    """Read the shipped picture and hold it to the gate's limits."""
+    """Read the shipped picture and hold it to the gate's limits.
+
+    The gate wants one square picture, at most 1024 pixels a side
+    and at most 1 MiB: check all three before writing anything,
+    so a bad picture fails here instead of at the grader.
+    """
     with open(PICTURE_PATH, "rb") as handle:
         data = handle.read()
     if len(data) > GATE_MAX_BYTES:
         raise ValueError("picture is over the 1 MiB gate")
     width, height = jpeg_dimensions(data)
+    if width != height:
+        raise ValueError("picture is not square")
     if width > GATE_MAX_SIDE or height > GATE_MAX_SIDE:
         raise ValueError("picture is over the 1024x1024 gate")
     return data
